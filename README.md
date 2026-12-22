@@ -81,3 +81,17 @@ duration of 15 minutes and 20 seconds.
 
 These screenshots demonstrate successful orchestration.
 Data output validation is documented separately when available.
+
+
+## Databricks Extension — SRO0001
+
+On December 22, 2026, this POC was extended to Databricks. A read-only Unity Catalog external location provides access to the AWS Silver Parquet files. The inspected input contained 60 rows representing 10 distinct policies, each repeated six times.
+
+The existing AWS Glue Gold path held three historical aggregate rows whose policy counts summed to 100. The Databricks notebook validates the policy groups, counts each policy once and writes the corrected result to the managed Delta table `workspace.sro_poc.apolice_gold_corrigida`.
+
+The corrected result contains 10 policies, BRL 177,500 in premium and BRL 12,750,000 in coverage limit. A complete notebook rerun produced the same one-row result for the inspected input. The original AWS S3 files were not modified.
+
+- [Technical walkthrough and comparison](docs/databricks-sro0001.md)
+- [Databricks screenshots](docs/evidence/databricks/)
+
+This extension covers the policy flow in the POC. It does not modify the existing AWS Glue jobs or establish production readiness.
