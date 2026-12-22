@@ -80,7 +80,7 @@ duration of 15 minutes and 20 seconds.
 ![All eight tasks completed successfully](docs/evidence/step-functions-execution-graph.png)
 
 These screenshots demonstrate successful orchestration.
-Data output validation is documented separately when available.
+Databricks data validation is documented in the technical walkthrough linked below.
 
 
 ## Why Databricks was added
