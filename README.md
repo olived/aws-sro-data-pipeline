@@ -83,15 +83,21 @@ These screenshots demonstrate successful orchestration.
 Data output validation is documented separately when available.
 
 
+## Why Databricks was added
+
+The AWS pipeline already handles scheduling, orchestration and data processing. During validation of SRO0001, however, the Silver input showed 60 rows for 10 distinct policies, while three historical Glue Gold rows produced a combined count of 100. We wanted to investigate the policy-level data and test a corrected Gold aggregation without changing the existing AWS jobs or their S3 outputs.
+
+Databricks provided a practical environment for this investigation:
+
+- A read-only Unity Catalog external location allowed the notebook to read the existing S3 Parquet files without placing AWS access keys in its code.
+- A serverless PySpark notebook made it possible to inspect intermediate results and check policy-level consistency before aggregating.
+- A managed Delta table gave the corrected result a stable, queryable location. Overwrite mode let us rerun the notebook and compare the result for the same input snapshot.
+
+This is a parallel validation of the Gold logic. The existing AWS pipeline remains in place; the POC does not establish that Databricks is required to implement the correction.
+
 ## Databricks Extension — SRO0001
 
-On December 22, 2026, this POC was extended to Databricks. A read-only Unity Catalog external location provides access to the AWS Silver Parquet files. The inspected input contained 60 rows representing 10 distinct policies, each repeated six times.
-
-The existing AWS Glue Gold path held three historical aggregate rows whose policy counts summed to 100. The Databricks notebook validates the policy groups, counts each policy once and writes the corrected result to the managed Delta table `workspace.sro_poc.apolice_gold_corrigida`.
-
-The corrected result contains 10 policies, BRL 177,500 in premium and BRL 12,750,000 in coverage limit. A complete notebook rerun produced the same one-row result for the inspected input. The original AWS S3 files were not modified.
+The notebook counted each policy once and saved the corrected output to `workspace.sro_poc.apolice_gold_corrigida`. The result contains **10 policies, BRL 177,500 in premium and BRL 12,750,000 in coverage limit**. A complete rerun retained the same one-row result. The original AWS S3 files were not modified.
 
 - [Technical walkthrough and comparison](docs/databricks-sro0001.md)
 - [Databricks screenshots](docs/evidence/databricks/)
-
-This extension covers the policy flow in the POC. It does not modify the existing AWS Glue jobs or establish production readiness.
